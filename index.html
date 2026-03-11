@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Sistema de Vendas (PDV) - VIDA SAUDÁVEL</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://unpkg.com/xlsx/dist/xlsx.full.min.js"></script>
+    <script src="https://unpkg.com/jspdf-autotable@3.8.0/dist/jspdf.plugin.autotable.js"></script>
+
+    <style>
+      :root {
+        --primary: #0066cc;
+        --success: #28a745;
+        --danger: #dc3545;
+        --gray: #6c757d;
+        --light: #f8f9fa;
+        --dark: #222;
+        --spacing: 16px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        margin: 0;
+        padding: 0;
+        background: var(--light);
+        color: var(--dark);
+        line-height: 1.5;
+        font-size: 16px;
+      }
+
+      header {
+        background: white;
+        padding: var(--spacing);
+        text-align: center;
+        border-bottom: 1px solid #ddd;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      }
+
+      header img {
+        max-width: 220px;
+        height: auto;
+      }
+
+      main {
+        padding: var(--spacing);
+        max-width: 960px;
+        margin: 0 auto;
+      }
+
+      h3 {
+        margin: 1.8rem 0 0.8rem;
+        font-size: 1.4rem;
+      }
+
+      h4 {
+        margin: 1.2rem 0 0.6rem;
+        color: #444;
+      }
+
+      input,
+      select,
+      textarea {
+        font-size: 1.1rem;
+        padding: 14px 16px;
+        margin: 8px 0 16px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        width: 100%;
+      }
+
+      input:focus,
+      select:focus {
+        border-color: var(--primary);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.15);
+      }
+
+      button {
+        font-size: 1.05rem;
+        padding: 14px 20px;
+        margin: 8px 4px 8px 0;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        min-height: 52px;
+        transition: all 0.15s;
+      }
+
+      button:active {
+        transform: scale(0.98);
+      }
+
+      .btn-primary {
+        background: var(--primary);
+        color: white;
+      }
+
+      .btn-success {
+        background: var(--success);
+        color: white;
+      }
+
+      .btn-danger {
+        background: var(--danger);
+        color: white;
+      }
+
+      .btn-gray {
+        background: var(--gray);
+        color: white;
+      }
+
+      button:hover {
+        filter: brightness(1.08);
+      }
+
+      .flex-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 12px 0;
+      }
+
+      .flex-row>* {
+        flex: 1 1 160px;
+      }
+
+      #barcodeInput {
+        font-size: 1.5rem;
+        text-align: center;
+        font-weight: bold;
+        border: 2px solid var(--primary);
+        min-height: 70px;
+      }
+
+      #currentSaleTotal {
+        font-size: 2.1rem;
+        font-weight: bold;
+        text-align: right;
+        color: var(--primary);
+        background: #e9f3ff;
+        padding: 16px;
+        border-radius: 12px;
+        margin: 20px 0;
+      }
+
+      .sale-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid #eee;
+        font-size: 1.05rem;
+      }
+
+      .remove-item-btn {
+        background: var(--danger);
+        color: white;
+        padding: 8px 14px;
+        font-size: 0.95rem;
+      }
+
+      .modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.55);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+
+      .modal-content {
+        background: white;
+        width: 100%;
+        max-width: 480px;
+        border-radius: 16px;
+        padding: 24px;
+        position: relative;
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+
+      .close-button {
+        position: absolute;
+        right: 20px;
+        top: 12px;
+        font-size: 2.4rem;
+        color: #777;
+        cursor: pointer;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.95rem;
+        margin: 12px 0;
+        overflow-x: auto;
+        display: block;
+      }
+
+      th,
+      td {
+        padding: 10px 12px;
+        border: 1px solid #ddd;
+        text-align: left;
+      }
+
+      th {
+        background: var(--primary);
+        color: white;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+
+      tr.low-stock {
+        background: #fff5f5;
+      }
+
+      .period-totals {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin: 20px 0;
+      }
+
+      .period-totals div {
+        background: #e6f4ff;
+        padding: 16px;
+        border-radius: 12px;
+        text-align: center;
+      }
+
+      .period-totals strong {
+        display: block;
+        font-size: 1.1rem;
+        margin-bottom: 6px;
+      }
+
+      .period-totals span {
+        font-size: 1.6rem;
+        font-weight: bold;
+        color: var(--primary);
+      }
+
+      .download-buttons,
+      .report-section {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 20px 0;
+      }
+
+      .download-buttons button,
+      .report-section button {
+        flex: 1 1 48%;
+      }
+
+      hr {
+        border: none;
+        border-top: 1px solid #ddd;
+        margin: 32px 0;
+      }
+
+      .filters {
+        background: #f0f8ff;
+        padding: 16px;
+        border-radius: 12px;
+        border: 1px solid #d0e4ff;
+      }
+
+      .total-sales {
+        font-size: 1.3rem;
+        font-weight: bold;
+        text-align: right;
+        margin: 16px 0;
+        color: var(--primary);
+      }
+
+      #saleList div {
+        background: #f9f9f9;
+        padding: 16px;
+        border: 1px solid #eee;
+        border-radius: 8px;
+        margin: 16px 0;
+      }
+
+      small {
+        color: #666;
+        display: block;
+        font-size: 0.9rem;
+      }
+
+      @media (min-width: 640px) {
+        .period-totals {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+    </style>
+    <script type="text/javascript" src="./index.js" defer=""></script>
+    <link rel="stylesheet" href="./index.css">
+  </head>
+
+  <body>
+
+    <header>
+      <img src="https://i.ibb.co/7dV11YH/Whats-App-Image-2025-06-22-at-18-08-09.jpg" alt="Vida Saudável Logo">
+    </header>
+
+    <main>
+
+      <div id="authSection">
+        <h3>Login / Cadastro</h3>
+        <input type="email" id="email" placeholder="Email">
+        <input type="password" id="password" placeholder="Senha">
+        <div class="flex-row">
+          <button id="registerBtn" class="btn-gray">Cadastrar</button>
+          <button id="loginBtn" class="btn-primary">Entrar</button>
+        </div>
+      </div>
+
+      <div id="saleSection" style="display:none;">
+        <div style="text-align:right; margin:16px 0;">
+          <button id="logoutBtn" class="btn-gray">Sair</button>
+        </div>
+
+        <h3>Nova Venda (PDV)</h3>
+        <div>
+          <label for="barcodeInput">Ler Código de Barras ou Gramatura:</label>
+          <input type="text" id="barcodeInput" placeholder="Ex: 150 * para gramatura ou código do produto" autofocus="" inputmode="numeric">
+          <p>Pressione Enter após inserir a gramatura (ex.: 150 *) ou código do produto.</p>
+          <h4>Itens na Venda:</h4>
+          <div id="activeSaleItems">
+            <p>Nenhum item adicionado ainda.</p>
+          </div>
+          <div id="currentSaleTotal">
+            Total: R$ 0,00
+          </div>
+          <div class="flex-row" id="saleActions">
+            <button id="finalizarVendaBtn" class="btn-success">Finalizar Venda</button>
+            <button id="cancelSaleBtn" class="btn-danger">Cancelar Venda</button>
+          </div>
+        </div>
+
+        <div id="paymentModal" class="modal">
+          <div class="modal-content">
+            <span class="close-button">×</span>
+            <h3>Finalizar Venda</h3>
+            <p><strong>Total a Pagar:</strong> <span id="modalTotalValue">R$ 0,00</span></p>
+            <label for="modalPaymentType">Forma de Pagamento:</label>
+            <select id="modalPaymentType">
+              <option value="Pix">Pix</option>
+              <option value="Dinheiro">Dinheiro</option>
+              <option value="Credito">Crédito</option>
+              <option value="Debito">Débito</option>
+              <option value="Outro">Outro</option>
+            </select>
+            <div id="amountGivenContainer" style="display:none;">
+              <label for="amountGiven">Valor Recebido (Dinheiro):</label>
+              <input type="number" id="amountGiven" placeholder="Valor que o cliente entregou" step="0.01" inputmode="decimal">
+              <p>Troco: <span id="changeDue">R$ 0,00</span></p>
+            </div>
+            <button id="confirmPaymentBtn" class="btn-success">Confirmar Pagamento e Imprimir</button>
+          </div>
+        </div>
+
+        <hr>
+
+        <h3>Cadastrar/Atualizar Produto</h3>
+        <div>
+          <input type="text" id="newProductBarcode" placeholder="Código de Barras do Produto" inputmode="numeric">
+          <input type="text" id="newProductName" placeholder="Nome do Produto">
+          <input type="number" id="newProductPrice" placeholder="Preço (R$)" step="0.01" inputmode="decimal">
+          <select id="newProductUnit">
+            <option value="unidade">Unidade</option>
+            <option value="kilo">Kilo</option>
+          </select>
+          <input type="number" id="newProductStock" placeholder="Quantidade em Estoque (unidades ou kg)" step="0.001" inputmode="decimal">
+          <button id="addProductBtn" class="btn-primary">Salvar Produto</button>
+          <small>Use esta seção para adicionar ou atualizar produtos que serão reconhecidos pelo leitor de código de barras.</small>
+        </div>
+
+        <hr>
+
+        <h3>Gerenciar Produtos</h3>
+        <div>
+          <button id="toggleProductListBtn" class="btn-gray">Mostrar Produtos</button>
+          <div id="productList" style="display:none;">
+            <p>Nenhum produto cadastrado.</p>
+          </div>
+        </div>
+
+        <hr>
+
+        <h3>Registrar Venda Manual (Alternativa)</h3>
+        <label for="dataVenda">Data e Hora da Venda:</label>
+        <input type="datetime-local" id="dataVenda" required="">
+        <input type="number" id="valorTotal" placeholder="Valor Total da Venda (R$)" step="0.01" required="" inputmode="decimal">
+        <label for="tipoPagamento">Tipo de Pagamento:</label>
+        <select id="tipoPagamento">
+          <option value="Pix">Pix</option>
+          <option value="Dinheiro">Dinheiro</option>
+          <option value="Credito">Crédito</option>
+          <option value="Debito">Débito</option>
+          <option value="Outro">Outro</option>
+        </select>
+        <textarea id="observacoes" placeholder="Observações (opcional)"></textarea>
+        <button id="submitSale" class="btn-primary">Salvar Venda</button>
+
+        <hr>
+
+        <h3>Visualizar e Filtrar Vendas</h3>
+        <div class="filters">
+          <label for="filterDateStart">De:</label>
+          <input type="date" id="filterDateStart">
+          <label for="filterDateEnd">Até:</label>
+          <input type="date" id="filterDateEnd">
+          <label for="filterPaymentType">Tipo de Pagamento:</label>
+          <select id="filterPaymentType">
+            <option value="Todos">Todos</option>
+            <option value="Pix">Pix</option>
+            <option value="Dinheiro">Dinheiro</option>
+            <option value="Credito">Crédito</option>
+            <option value="Debito">Débito</option>
+            <option value="Outro">Outro</option>
+          </select>
+          <button id="applyFiltersBtn" class="btn-primary">Aplicar Filtros</button>
+        </div>
+
+        <div class="period-totals">
+          <div>
+            <strong>Vendas do Dia:</strong>
+            <span id="totalDaySales">R$ 0,00</span>
+          </div>
+          <div>
+            <strong>Vendas da Semana:</strong>
+            <span id="totalWeekSales">R$ 0,00</span>
+          </div>
+          <div>
+            <strong>Vendas do Mês:</strong>
+            <span id="totalMonthSales">R$ 0,00</span>
+          </div>
+        </div>
+
+        <hr>
+
+        <h3>Ranking dos Produtos Mais Vendidos</h3>
+        <div id="rankingList">
+          <p>Nenhum dado de vendas para exibir o ranking.</p>
+        </div>
+        <div class="download-buttons">
+          <button id="exportRankingPdfBtn" class="btn-success">Baixar Ranking em PDF</button>
+        </div>
+
+        <hr>
+
+        <h3>Exportar Vendas e Estoque</h3>
+        <div class="download-buttons">
+          <button id="exportPdfBtn" class="btn-primary">Baixar PDF (Vendas Filtradas)</button>
+          <button id="exportExcelBtn" class="btn-primary">Baixar Excel (Vendas Filtradas)</button>
+          <button id="exportStockPdfBtn" class="btn-primary">Baixar PDF (Estoque Atual)</button>
+        </div>
+
+        <hr>
+
+        <h3>Enviar Relatório por Número</h3>
+        <div class="report-section">
+          <input type="text" id="phoneNumber" placeholder="Número de Telefone (Ex: 55 DDD NÚMERO)" title="Formato: Código do país + DDD + Número. Ex: 5511987654321">
+          <button id="sendReportBtn" class="btn-success">Enviar Relatório (Filtradas)</button>
+          <small>Para WhatsApp, use o formato completo com código do país (ex: 55 para Brasil).</small>
+        </div>
+
+        <hr>
+
+        <h3>Suas Vendas</h3>
+        <div class="total-sales">
+          Total Geral de Vendas (Visível): <span id="totalSalesValue">R$ 0,00</span>
+        </div>
+        <div id="saleList"></div>
+      </div>
+
+      <script type="module">
+        import {
+          initializeApp
+        } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import {
+          getAuth,
+          createUserWithEmailAndPassword,
+          signInWithEmailAndPassword,
+          onAuthStateChanged,
+          signOut
+        } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+        import {
+          getDatabase,
+          ref,
+          push,
+          set,
+          update,
+          onValue,
+          remove
+        } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+        const firebaseConfig = {
+          apiKey: "AIzaSyDJBdK9I-jtg9ujTc9Xsxr-hnPfkId4wIU",
+          authDomain: "pdv1-77632.firebaseapp.com",
+          databaseURL: "https://pdv1-77632-default-rtdb.firebaseio.com",
+          projectId: "pdv1-77632",
+          storageBucket: "pdv1-77632.firebasestorage.app",
+          messagingSenderId: "246033791117",
+          appId: "1:246033791117:web:7b70b511ea8d8c5ba1cac4",
+          measurementId: "G-NTG13SG6VM"
+        };
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth();
+        const db = getDatabase();
+        let editId = null;
+        let allSalesData = [];
+        let filteredSalesData = [];
+        let activeSaleItems = [];
+        let productsDatabase = {};
+        let tempWeight = null; // Variável para armazenar a gramatura temporariamente
+        // Garantir foco no campo barcodeInput ao carregar a página
+        document.getElementById("barcodeInput").focus();
+        // Função para atualizar o campo dataVenda com o horário atual
+        function updateDataVenda() {
+          const now = new Date();
+          const year = now.getFullYear();
+          const month = String(now.getMonth() + 1).padStart(2, '0');
+          const day = String(now.getDate()).padStart(2, '0');
+          const hours = String(now.getHours()).padStart(2, '0');
+          const minutes = String(now.getMinutes()).padStart(2, '0');
+          document.getElementById("dataVenda").value = `${year}-${month}-${day}T${hours}:${minutes}`;
+        }
+        // --- Funções de Autenticação ---
+        document.getElementById("registerBtn").onclick = () => {
+          const email = document.getElementById("email").value;
+          const password = document.getElementById("password").value;
+          createUserWithEmailAndPassword(auth, email, password)
+            .then(() => alert("Usuário registrado!"))
+            .catch(err => alert(err.message));
+        };
+        document.getElementById("loginBtn").onclick = () => {
+          const email = document.getElementById("email").value;
+          const password = document.getElementById("password").value;
+          signInWithEmailAndPassword(auth, email, password)
+            .then(() => {
+              alert("Login realizado!");
+              loadProductsFromDatabase();
+            })
+            .catch(err => alert(err.message));
+        };
+        document.getElementById("logoutBtn").onclick = () => {
+          signOut(auth);
+        };
+        onAuthStateChanged(auth, user => {
+          if (user) {
+            document.getElementById("authSection").style.display = "none";
+            document.getElementById("saleSection").style.display = "block";
+            loadAllSalesAndFilter(user.uid);
+            updateDataVenda();
+            const today = new Date();
+            const todayFormatted = today.toISOString().split('T')[0];
+            document.getElementById("filterDateStart").value = todayFormatted;
+            document.getElementById("filterDateEnd").value = todayFormatted;
+            cancelActiveSale();
+            loadProductsFromDatabase();
+          } else {
+            document.getElementById("authSection").style.display = "block";
+            document.getElementById("saleSection").style.display = "none";
+          }
+        });
+        // --- Função para carregar produtos do Firebase ---
+        function loadProductsFromDatabase() {
+          const user = auth.currentUser;
+          if (user) {
+            const produtosRef = ref(db, `produtos/${user.uid}`);
+            onValue(produtosRef, snapshot => {
+              productsDatabase = {};
+              if (snapshot.exists()) {
+                productsDatabase = snapshot.val();
+                console.log("Produtos carregados:", productsDatabase); // Log para depuração
+              } else {
+                console.log("Nenhum produto encontrado no Firebase.");
+              }
+              displayProducts();
+              updateRankingDisplay(); // Atualiza o ranking ao carregar produtos
+            }, {
+              onlyOnce: false
+            });
+          }
+        }
+        // --- Função para adicionar/atualizar produtos ---
+        document.getElementById("addProductBtn").onclick = () => {
+          const barcode = document.getElementById("newProductBarcode").value.trim();
+          const name = document.getElementById("newProductName").value.trim();
+          const price = parseFloat(document.getElementById("newProductPrice").value);
+          const unit = document.getElementById("newProductUnit").value;
+          const stock = parseFloat(document.getElementById("newProductStock").value) || 0;
+          if (!barcode || !name || isNaN(price) || price <= 0) {
+            alert("Por favor, preencha todos os campos do produto corretamente (Código, Nome e Preço).");
+            return;
+          }
+          if (stock < 0) {
+            alert("A quantidade em estoque não pode ser negativa.");
+            return;
+          }
+          const user = auth.currentUser;
+          if (user) {
+            const productRef = ref(db, `produtos/${user.uid}/${barcode}`);
+            onValue(productRef, snapshot => {
+              if (snapshot.exists() && !confirm(`O produto com código ${barcode} já existe. Deseja atualizá-lo?`)) {
+                return;
+              }
+              const productData = {
+                nome: name,
+                preco: price,
+                unidade: unit,
+                estoque: stock
+              };
+              set(productRef, productData)
+                .then(() => {
+                  alert("Produto salvo com sucesso!");
+                  resetProductForm();
+                })
+                .catch(err => alert("Erro ao salvar produto: " + err.message));
+            }, {
+              onlyOnce: true
+            });
+          } else {
+            alert("Você precisa estar logado para adicionar produtos.");
+          }
+        };
+        // --- Função para exibir produtos na interface ---
+        function displayProducts() {
+          const productListDiv = document.getElementById("productList");
+          productListDiv.innerHTML = "";
+          if (Object.keys(productsDatabase).length === 0) {
+            productListDiv.innerHTML = "<p>Nenhum produto cadastrado.</p>";
+            return;
+          }
+          const table = document.createElement("table");
+          table.style.width = "100%";
+          table.style.borderCollapse = "collapse";
+          table.innerHTML = `
+        <thead>
+          <tr style="background-color: #007bff; color: white;">
+            <th style="padding: 10px; border: 1px solid #ddd;">Código de Barras</th>
+            <th style="padding: 10px; border: 1px solid #ddd;">Nome</th>
+            <th style="padding: 10px; border: 1px solid #ddd;">Preço (R$)</th>
+            <th style="padding: 10px; border: 1px solid #ddd;">Unidade</th>
+            <th style="padding: 10px; border: 1px solid #ddd;">Estoque</th>
+            <th style="padding: 10px; border: 1px solid #ddd;">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${Object.entries(productsDatabase).map(([barcode, product]) => `
+            <tr class="${(product.estoque || 0) < (product.unidade === 'kilo' ? 0.1 : 1) ? 'low-stock' : ''}">
+              <td style="padding: 10px; border: 1px solid #ddd;">${barcode}</td>
+              <td style="padding: 10px; border: 1px solid #ddd;">${product.nome}</td>
+              <td style="padding: 10px; border: 1px solid #ddd;">${product.preco.toFixed(2).replace('.', ',')}</td>
+              <td style="padding: 10px; border: 1px solid #ddd;">${product.unidade === 'kilo' ? 'Kilo' : 'Unidade'}</td>
+              <td style="padding: 10px; border: 1px solid #ddd;">${(product.estoque || 0).toFixed(3).replace('.', ',')} ${product.unidade === 'kilo' ? 'kg' : 'un'}</td>
+              <td style="padding: 10px; border: 1px solid #ddd;">
+                <button onclick="editProduct('${barcode}')">Editar</button>
+                <button onclick="deleteProduct('${barcode}')">Excluir</button>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      `;
+          productListDiv.appendChild(table);
+        }
+        // --- Função para editar produto ---
+        window.editProduct = (barcode) => {
+          const product = productsDatabase[barcode];
+          if (product) {
+            document.getElementById("newProductBarcode").value = barcode;
+            document.getElementById("newProductName").value = product.nome;
+            document.getElementById("newProductPrice").value = product.preco;
+            document.getElementById("newProductUnit").value = product.unidade || "unidade";
+            document.getElementById("newProductStock").value = product.estoque || 0;
+            document.getElementById("newProductBarcode").disabled = true;
+            document.getElementById("addProductBtn").textContent = "Atualizar Produto";
+          }
+        };
+        // --- Função para excluir produto ---
+        window.deleteProduct = (barcode) => {
+          const confirmacao = confirm(`Tem certeza que deseja excluir o produto com código ${barcode}?`);
+          if (!confirmacao) return;
+          const user = auth.currentUser;
+          if (user) {
+            const productRef = ref(db, `produtos/${user.uid}/${barcode}`);
+            remove(productRef)
+              .then(() => {
+                alert("Produto excluído com sucesso!");
+              })
+              .catch(err => alert("Erro ao excluir produto: " + err.message));
+          }
+        };
+        // --- Função para resetar o formulário de produtos ---
+        function resetProductForm() {
+          document.getElementById("newProductBarcode").value = "";
+          document.getElementById("newProductName").value = "";
+          document.getElementById("newProductPrice").value = "";
+          document.getElementById("newProductUnit").value = "unidade";
+          document.getElementById("newProductStock").value = "";
+          document.getElementById("newProductBarcode").disabled = false;
+          document.getElementById("addProductBtn").textContent = "Salvar Produto";
+        }
+        // --- Função para alternar visibilidade da lista de produtos ---
+        document.getElementById("toggleProductListBtn").onclick = () => {
+          const productListDiv = document.getElementById("productList");
+          const toggleBtn = document.getElementById("toggleProductListBtn");
+          if (productListDiv.style.display === "none") {
+            productListDiv.style.display = "block";
+            toggleBtn.textContent = "Ocultar Produtos";
+          } else {
+            productListDiv.style.display = "none";
+            toggleBtn.textContent = "Mostrar Produtos";
+          }
+        };
+        // --- Funções da Venda Ativa ---
+        document.getElementById("barcodeInput").addEventListener("keypress", function(event) {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            const input = this.value.trim();
+            console.log("Entrada recebida:", input); // Log para depuração
+            if (input) {
+              if (input.endsWith('*') && !tempWeight) {
+                // Entrada de gramatura (ex.: "150 *")
+                const weightInput = input.slice(0, -1).trim();
+                const weight = parseFloat(weightInput);
+                console.log("Gramatura digitada:", weightInput, "Convertida (kg):", weight / 1000); // Log
+                if (isNaN(weight) || weight <= 0) {
+                  alert("Por favor, insira uma gramatura válida (ex.: 150 *).");
+                  return;
+                }
+                tempWeight = weight / 1000; // Converte gramas para kg
+                alert(`Gramatura de ${weight}g registrada. Digite o código do produto.`); // Feedback visual
+                this.value = "";
+                console.log("Campo limpo"); // Log
+                this.placeholder = "Digite o código do produto";
+                console.log("tempWeight definido:", tempWeight); // Log
+                // Timeout para resetar tempWeight após 30 segundos
+                setTimeout(() => {
+                  if (tempWeight) {
+                    tempWeight = null;
+                    this.placeholder = "Ex: 150 * para gramatura ou código do produto";
+                    alert("Tempo esgotado. Por favor, insira a gramatura novamente.");
+                    console.log("tempWeight resetado por timeout"); // Log
+                  }
+                }, 30000);
+              } else {
+                // Entrada de código de barras
+                console.log("Processando código de barras:", input, "tempWeight atual:", tempWeight); // Log
+                addItemToActiveSale(input);
+                this.value = "";
+                console.log("Campo limpo após código"); // Log
+                this.placeholder = "Ex: 150 * para gramatura ou código do produto";
+              }
+              this.focus(); // Garante foco após cada entrada
+            }
+          }
+        });
+
+        function addItemToActiveSale(barcode) {
+          console.log("addItemToActiveSale chamado com barcode:", barcode); // Log
+          let product;
+          let quantidade = 1;
+          let preco;
+          if (tempWeight) {
+            // Modo gramatura manual
+            console.log("Modo gramatura manual, tempWeight:", tempWeight); // Log
+            product = productsDatabase[barcode];
+            console.log("Produto encontrado:", product); // Log
+            if (!product) {
+              alert(`Produto com código ${barcode} não encontrado. Por favor, cadastre-o.`);
+              tempWeight = null;
+              document.getElementById("barcodeInput").placeholder = "Ex: 150 * para gramatura ou código do produto";
+              document.getElementById("barcodeInput").focus();
+              return;
+            }
+            if (product.unidade !== 'kilo') {
+              alert(`Produto ${product.nome} não é do tipo 'kilo'. Use código de barras para produtos por unidade.`);
+              tempWeight = null;
+              document.getElementById("barcodeInput").placeholder = "Ex: 150 * para gramatura ou código do produto";
+              document.getElementById("barcodeInput").focus();
+              return;
+            }
+            quantidade = tempWeight;
+            preco = product.preco * quantidade;
+            console.log("Calculado: quantidade = ", quantidade, "preco = ", preco); // Log
+            tempWeight = null; // Reseta após uso
+          } else if (barcode.startsWith('2') && barcode.length === 13) {
+            // Código de barras com peso embutido
+            const productCode = barcode.slice(1, 7);
+            const weightGrams = parseInt(barcode.slice(7, 12));
+            product = productsDatabase[productCode];
+            console.log("Código com peso, productCode:", productCode, "weightGrams:", weightGrams, "Produto:", product); // Log
+            if (product && product.unidade === 'kilo') {
+              quantidade = weightGrams / 1000;
+              preco = quantidade * product.preco;
+              if (isNaN(quantidade) || quantidade <= 0) {
+                alert("Erro ao calcular o peso do produto. Verifique o código de barras.");
+                document.getElementById("barcodeInput").focus();
+                return;
+              }
+            } else {
+              alert(`Produto com código ${productCode} não encontrado ou não é do tipo 'kilo'.`);
+              document.getElementById("barcodeInput").focus();
+              return;
+            }
+          } else {
+            // Produto por unidade
+            product = productsDatabase[barcode];
+            console.log("Produto por unidade, barcode:", barcode, "Produto:", product); // Log
+            if (!product) {
+              alert(`Produto com código ${barcode} não encontrado. Por favor, cadastre-o.`);
+              document.getElementById("barcodeInput").focus();
+              return;
+            }
+            if (product.unidade === 'kilo') {
+              alert(`Produto ${product.nome} é do tipo 'kilo'. Use um código iniciando em '2' ou insira a gramatura manualmente (ex.: 150 *).`);
+              document.getElementById("barcodeInput").focus();
+              return;
+            }
+            preco = product.preco;
+            quantidade = 1;
+          }
+          activeSaleItems.push({
+            numero: activeSaleItems.length + 1,
+            codigo: barcode,
+            nome: product.nome,
+            preco: preco,
+            quantidade: quantidade,
+            unidade: product.unidade
+          });
+          console.log("Item adicionado à venda:", activeSaleItems[activeSaleItems.length - 1]); // Log
+          updateActiveSaleDisplay();
+          document.getElementById("barcodeInput").focus(); // Garante foco após adicionar item
+        }
+        window.removeItemFromActiveSale = (itemNumber) => {
+          const initialLength = activeSaleItems.length;
+          activeSaleItems = activeSaleItems.filter(item => item.numero !== itemNumber);
+          if (activeSaleItems.length < initialLength) {
+            activeSaleItems.forEach((item, index) => {
+              item.numero = index + 1;
+            });
+            updateActiveSaleDisplay();
+          } else {
+            alert("Item não encontrado para remoção.");
+          }
+          document.getElementById("barcodeInput").focus();
+        };
+
+        function updateActiveSaleDisplay() {
+          const itemListDiv = document.getElementById("activeSaleItems");
+          itemListDiv.innerHTML = "";
+          let currentTotal = 0;
+          if (activeSaleItems.length === 0) {
+            itemListDiv.innerHTML = "<p>Nenhum item adicionado ainda.</p>";
+          } else {
+            activeSaleItems.forEach(item => {
+              const itemDiv = document.createElement("div");
+              itemDiv.classList.add("sale-item");
+              const quantidadeDisplay = item.unidade === 'kilo' ?
+                `${(item.quantidade * 1000).toFixed(0)}g` :
+                `${item.quantidade} un`;
+              itemDiv.innerHTML = `
+            <span>${item.numero}. ${item.nome} (${quantidadeDisplay}) - R$ ${item.preco.toFixed(2).replace('.', ',')}</span>
+            <button onclick="removeItemFromActiveSale(${item.numero})" class="remove-item-btn">Remover</button>
+          `;
+              itemListDiv.appendChild(itemDiv);
+              currentTotal += item.preco;
+            });
+          }
+          document.getElementById("currentSaleTotal").textContent = `R$ ${currentTotal.toFixed(2).replace('.', ',')}`;
+          document.getElementById("finalizarVendaBtn").disabled = activeSaleItems.length === 0;
+        }
+        document.getElementById("finalizarVendaBtn").onclick = () => {
+          if (activeSaleItems.length === 0) {
+            alert("Adicione itens à venda antes de finalizar.");
+            return;
+          }
+          updateDataVenda();
+          const total = activeSaleItems.reduce((sum, item) => sum + item.preco, 0);
+          document.getElementById("modalTotalValue").textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
+          document.getElementById("paymentModal").style.display = "block";
+          document.getElementById("amountGivenContainer").style.display = "none";
+          document.getElementById("changeDue").textContent = "R$ 0,00";
+          document.getElementById("modalPaymentType").value = "Pix";
+        };
+        document.querySelector(".close-button").onclick = () => {
+          document.getElementById("paymentModal").style.display = "none";
+          tempWeight = null;
+          document.getElementById("barcodeInput").placeholder = "Ex: 150 * para gramatura ou código do produto";
+          document.getElementById("barcodeInput").focus();
+        };
+        document.getElementById("modalPaymentType").onchange = function() {
+          if (this.value === "Dinheiro") {
+            document.getElementById("amountGivenContainer").style.display = "block";
+            document.getElementById("amountGiven").focus();
+          } else {
+            document.getElementById("amountGivenContainer").style.display = "none";
+            document.getElementById("changeDue").textContent = "R$ 0,00";
+            document.getElementById("amountGiven").value = "";
+          }
+        };
+        document.getElementById("amountGiven").oninput = function() {
+          const total = activeSaleItems.reduce((sum, item) => sum + item.preco, 0);
+          const amountGiven = parseFloat(this.value) || 0;
+          const change = amountGiven - total;
+          document.getElementById("changeDue").textContent = `R$ ${change.toFixed(2).replace('.', ',')}`;
+          document.getElementById("confirmPaymentBtn").disabled = amountGiven < total && document.getElementById("modalPaymentType").value === "Dinheiro";
+        };
+        document.getElementById("confirmPaymentBtn").onclick = () => {
+          const total = activeSaleItems.reduce((sum, item) => sum + item.preco, 0);
+          const paymentType = document.getElementById("modalPaymentType").value;
+          const amountGiven = parseFloat(document.getElementById("amountGiven").value) || 0;
+          const dataVenda = document.getElementById("dataVenda").value;
+          if (paymentType === "Dinheiro" && amountGiven < total) {
+            alert("O valor dado pelo cliente é menor que o total da venda.");
+            return;
+          }
+          if (!dataVenda) {
+            alert("Por favor, preencha a data e hora da venda no campo 'Data e Hora da Venda'.");
+            return;
+          }
+          const user = auth.currentUser;
+          if (user) {
+            // Atualizar estoque para cada item vendido
+            const updates = {};
+            activeSaleItems.forEach(item => {
+              const productCode = item.codigo.startsWith('2') && item.codigo.length === 13 ? item.codigo.slice(1, 7) : item.codigo;
+              const productRef = `produtos/${user.uid}/${productCode}`;
+              const currentStock = productsDatabase[productCode]?.estoque || 0;
+              const newStock = currentStock - item.quantidade;
+              updates[productRef + '/estoque'] = newStock; // Permite estoque negativo
+            });
+            // Salvar a venda e atualizar o estoque
+            const saleData = {
+              dataVenda: dataVenda,
+              valorTotal: total,
+              tipoPagamento: paymentType,
+              items: activeSaleItems.map(item => ({
+                codigo: item.codigo,
+                nome: item.nome,
+                preco: item.preco,
+                quantidade: item.quantidade,
+                unidade: item.unidade
+              })),
+              observacoes: "Venda PDV"
+            };
+            const baseRef = ref(db, `vendas/${user.uid}`);
+            const newSaleRef = push(baseRef);
+            Promise.all([
+                set(newSaleRef, saleData),
+                update(ref(db), updates)
+              ])
+              .then(() => {
+                alert("Venda registrada e estoque atualizado com sucesso!");
+                printSaleReceipt(saleData, amountGiven);
+                cancelActiveSale();
+                document.getElementById("paymentModal").style.display = "none";
+                loadAllSalesAndFilter(user.uid);
+                loadProductsFromDatabase(); // Recarrega produtos para atualizar a interface
+              })
+              .catch(err => alert("Erro ao registrar venda ou atualizar estoque: " + err.message));
+          } else {
+            alert("Você precisa estar logado para registrar vendas.");
+          }
+        };
+        document.getElementById("cancelSaleBtn").onclick = () => {
+          const confirmCancel = confirm("Tem certeza que deseja cancelar a venda atual?");
+          if (confirmCancel) {
+            cancelActiveSale();
+            alert("Venda cancelada.");
+          }
+        };
+
+        function cancelActiveSale() {
+          activeSaleItems = [];
+          tempWeight = null;
+          updateActiveSaleDisplay();
+          document.getElementById("barcodeInput").value = "";
+          document.getElementById("barcodeInput").placeholder = "Ex: 150 * para gramatura ou código do produto";
+          document.getElementById("barcodeInput").focus();
+        }
+
+        function printSaleReceipt(sale, amountGiven) {
+          const {
+            jsPDF
+          } = window.jspdf;
+          const doc = new jsPDF();
+          const shopName = "VIDA SAUDAVEL";
+          const dateTime = new Date(sale.dataVenda).toLocaleString('pt-BR');
+          let yPos = 10;
+          const margin = 10;
+          const lineHeight = 7;
+          doc.setFontSize(14);
+          doc.text(shopName, doc.internal.pageSize.getWidth() / 2, yPos, {
+            align: 'center'
+          });
+          yPos += lineHeight;
+          doc.setFontSize(10);
+          doc.text(`Data: ${dateTime}`, margin, yPos);
+          yPos += lineHeight;
+          doc.text("-----------------------------------------", margin, yPos);
+          yPos += lineHeight;
+          doc.text("ITENS DA VENDA:", margin, yPos);
+          yPos += lineHeight;
+          sale.items.forEach(item => {
+            const quantidadeDisplay = item.unidade === 'kilo' ?
+              `${(item.quantidade * 1000).toFixed(0)}g` :
+              `${item.quantidade} un`;
+            doc.text(`${item.numero}. ${item.nome} (${quantidadeDisplay})`, margin, yPos);
+            doc.text(`R$ ${item.preco.toFixed(2).replace('.', ',')}`, doc.internal.pageSize.getWidth() - margin, yPos, {
+              align: 'right'
+            });
+            yPos += lineHeight;
+          });
+          doc.text("-----------------------------------------", margin, yPos);
+          yPos += lineHeight;
+          doc.setFontSize(12);
+          doc.text(`TOTAL: R$ ${sale.valorTotal.toFixed(2).replace('.', ',')}`, margin, yPos);
+          doc.text(`Pagamento: ${sale.tipoPagamento}`, margin, yPos + lineHeight);
+          yPos += lineHeight * 2;
+          if (sale.tipoPagamento === "Dinheiro") {
+            const change = amountGiven - sale.valorTotal;
+            doc.text(`Valor Recebido: R$ ${amountGiven.toFixed(2).replace('.', ',')}`, margin, yPos);
+            yPos += lineHeight;
+            doc.text(`Troco: R$ ${change.toFixed(2).replace('.', ',')}`, margin, yPos);
+            yPos += lineHeight;
+          }
+          doc.text("-----------------------------------------", margin, yPos);
+          yPos += lineHeight;
+          doc.setFontSize(10);
+          doc.text("Obrigado pela preferência!", doc.internal.pageSize.getWidth() / 2, yPos, {
+            align: 'center'
+          });
+          doc.save(`venda_${new Date(sale.dataVenda).getTime()}.pdf`);
+        }
+        document.getElementById("submitSale").onclick = () => {
+          updateDataVenda();
+          const valorTotal = parseFloat(document.getElementById("valorTotal").value) || 0;
+          const tipoPagamento = document.getElementById("tipoPagamento").value;
+          const observacoes = document.getElementById("observacoes").value;
+          const dataVenda = document.getElementById("dataVenda").value;
+          if (valorTotal <= 0) {
+            alert("O valor total da venda deve ser maior que zero.");
+            return;
+          }
+          if (!dataVenda) {
+            alert("Por favor, preencha a data e hora da venda.");
+            return;
+          }
+          const data = {
+            dataVenda: dataVenda,
+            valorTotal: valorTotal,
+            tipoPagamento: tipoPagamento,
+            observacoes: observacoes,
+            items: []
+          };
+          const user = auth.currentUser;
+          if (user) {
+            const baseRef = ref(db, `vendas/${user.uid}`);
+            if (editId) {
+              update(ref(db, `vendas/${user.uid}/${editId}`), data)
+                .then(() => {
+                  alert("Venda atualizada!");
+                  editId = null;
+                  limparFormulario();
+                  loadAllSalesAndFilter(user.uid);
+                })
+                .catch(err => alert("Erro ao atualizar venda: " + err.message));
+            } else {
+              const newSaleRef = push(baseRef);
+              set(newSaleRef, data).then(() => {
+                alert("Venda registrada!");
+                limparFormulario();
+                loadAllSalesAndFilter(user.uid);
+              }).catch(err => alert("Erro ao registrar venda: " + err.message));
+            }
+          } else {
+            alert("Você precisa estar logado para registrar vendas.");
+          }
+        };
+
+        function loadAllSalesAndFilter(uid) {
+          const vendasRef = ref(db, `vendas/${uid}`);
+          onValue(vendasRef, snapshot => {
+            allSalesData = [];
+            if (snapshot.exists()) {
+              const data = snapshot.val();
+              Object.entries(data).forEach(([key, item]) => {
+                allSalesData.push({
+                  id: key,
+                  ...item
+                });
+              });
+            }
+            applyFiltersAndDisplaySales();
+            calculateAndDisplayPeriodTotals(allSalesData);
+            updateRankingDisplay();
+          });
+        }
+
+        function applyFiltersAndDisplaySales() {
+          const container = document.getElementById("saleList");
+          container.innerHTML = "";
+          let currentTotalSales = 0;
+          const filterDateStartStr = document.getElementById("filterDateStart").value;
+          const filterDateEndStr = document.getElementById("filterDateEnd").value;
+          const filterPaymentType = document.getElementById("filterPaymentType").value;
+          const filterDateStart = filterDateStartStr ? new Date(filterDateStartStr + 'T00:00:00') : null;
+          const filterDateEnd = filterDateEndStr ? new Date(filterDateEndStr + 'T23:59:59') : null;
+          filteredSalesData = allSalesData.filter(sale => {
+            const saleDate = new Date(sale.dataVenda);
+            const matchesDate = (!filterDateStart || saleDate >= filterDateStart) &&
+              (!filterDateEnd || saleDate <= filterDateEnd);
+            const matchesPaymentType = (filterPaymentType === "Todos" || sale.tipoPagamento === filterPaymentType);
+            return matchesDate && matchesPaymentType;
+          });
+          if (filteredSalesData.length > 0) {
+            filteredSalesData.forEach(item => {
+              currentTotalSales += item.valorTotal;
+              const div = document.createElement("div");
+              div.style.border = "1px solid #ccc";
+              div.style.margin = "10px";
+              div.style.padding = "10px";
+              const itemsList = item.items && item.items.length > 0 ?
+                item.items.map(i => {
+                  const quantidadeDisplay = i.unidade === 'kilo' ?
+                    `${(i.quantidade * 1000).toFixed(0)}g` :
+                    `${i.quantidade} un`;
+                  return `<li>${i.nome} (${quantidadeDisplay}, R$ ${i.preco.toFixed(2).replace('.', ',')})</li>`;
+                }).join('') : '';
+              div.innerHTML = `
+            <strong>Data/Hora:</strong> ${item.dataVenda ? new Date(item.dataVenda).toLocaleString('pt-BR') : 'N/A'}<br>
+            <strong>Valor Total:</strong> R$ ${item.valorTotal ? item.valorTotal.toFixed(2).replace('.', ',') : '0,00'}<br>
+            <strong>Tipo de Pagamento:</strong> ${item.tipoPagamento}<br>
+            <strong>Obs.:</strong> ${item.observacoes || 'N/A'}<br>
+            ${itemsList ? `<strong>Itens:</strong><ul>${itemsList}</ul>` : ''}
+            <button onclick="editarVenda('${item.id}')">Editar</button>
+            <button onclick="excluirVenda('${item.id}')">Excluir</button>
+          `;
+              container.appendChild(div);
+            });
+          } else {
+            container.innerHTML = "Nenhuma venda encontrada com os filtros aplicados.";
+          }
+          document.getElementById("totalSalesValue").textContent = `R$ ${currentTotalSales.toFixed(2).replace('.', ',')}`;
+          updateRankingDisplay();
+        }
+        // --- Função para calcular e exibir o ranking dos produtos mais vendidos ---
+        function updateRankingDisplay() {
+          const rankingListDiv = document.getElementById("rankingList");
+          rankingListDiv.innerHTML = "";
+          // Agrupar itens por produto
+          const productSales = {};
+          filteredSalesData.forEach(sale => {
+            if (sale.items && sale.items.length > 0) {
+              sale.items.forEach(item => {
+                const productCode = item.codigo.startsWith('2') && item.codigo.length === 13 ? item.codigo.slice(1, 7) : item.codigo;
+                if (!productSales[productCode]) {
+                  productSales[productCode] = {
+                    nome: item.nome,
+                    unidade: item.unidade,
+                    quantidade: 0,
+                    valorTotal: 0
+                  };
+                }
+                productSales[productCode].quantidade += item.quantidade;
+                productSales[productCode].valorTotal += item.preco;
+              });
+            }
+          });
+          // Converter para array e ordenar por quantidade decrescente
+          const ranking = Object.entries(productSales)
+            .map(([code, data]) => ({
+              code,
+              ...data
+            }))
+            .sort((a, b) => b.quantidade - a.quantidade);
+          if (ranking.length === 0) {
+            rankingListDiv.innerHTML = "<p>Nenhum dado de vendas para exibir o ranking.</p>";
+            return;
+          }
+          const table = document.createElement("table");
+          table.style.width = "100%";
+          table.style.borderCollapse = "collapse";
+          table.innerHTML = `
+        <thead>
+          <tr style="background-color: #007bff; color: white;">
+            <th style="padding: 10px; border: 1px solid #ddd;">Posição</th>
+            <th style="padding: 10px; border: 1px solid #ddd;">Código</th>
+            <th style="padding: 10px; border: 1px solid #ddd;">Nome</th>
+            <th style="padding: 10px; border: 1px solid #ddd;">Unidade</th>
+            <th style="padding: 10px; border: 1px solid #ddd;">Quantidade Vendida</th>
+            <th style="padding: 10px; border: 1px solid #ddd;">Valor Total (R$)</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${ranking.map((product, index) => `
+            <tr>
+              <td style="padding: 10px; border: 1px solid #ddd;">${index + 1}</td>
+              <td style="padding: 10px; border: 1px solid #ddd;">${product.code}</td>
+              <td style="padding: 10px; border: 1px solid #ddd;">${product.nome}</td>
+              <td style="padding: 10px; border: 1px solid #ddd;">${product.unidade === 'kilo' ? 'Kilo' : 'Unidade'}</td>
+              <td style="padding: 10px; border: 1px solid #ddd;">${product.unidade === 'kilo' ? (product.quantidade * 1000).toFixed(0) + 'g' : product.quantidade + ' un'}</td>
+              <td style="padding: 10px; border: 1px solid #ddd;">${product.valorTotal.toFixed(2).replace('.', ',')}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      `;
+          rankingListDiv.appendChild(table);
+        }
+        // --- Função para exportar o ranking em PDF ---
+        document.getElementById("exportRankingPdfBtn").onclick = () => {
+          const productSales = {};
+          filteredSalesData.forEach(sale => {
+            if (sale.items && sale.items.length > 0) {
+              sale.items.forEach(item => {
+                const productCode = item.codigo.startsWith('2') && item.codigo.length === 13 ? item.codigo.slice(1, 7) : item.codigo;
+                if (!productSales[productCode]) {
+                  productSales[productCode] = {
+                    nome: item.nome,
+                    unidade: item.unidade,
+                    quantidade: 0,
+                    valorTotal: 0
+                  };
+                }
+                productSales[productCode].quantidade += item.quantidade;
+                productSales[productCode].valorTotal += item.preco;
+              });
+            }
+          });
+          const ranking = Object.entries(productSales)
+            .map(([code, data]) => ({
+              code,
+              ...data
+            }))
+            .sort((a, b) => b.quantidade - a.quantidade);
+          if (ranking.length === 0) {
+            alert("Não há dados de vendas para exportar o ranking.");
+            return;
+          }
+          const {
+            jsPDF
+          } = window.jspdf;
+          const doc = new jsPDF();
+          doc.setFontSize(16);
+          doc.text("Ranking de Produtos Mais Vendidos", 10, 10);
+          const filterDateStartStr = document.getElementById("filterDateStart").value;
+          const filterDateEndStr = document.getElementById("filterDateEnd").value;
+          const filterPaymentType = document.getElementById("filterPaymentType").value;
+          let filterText = `Período: ${filterDateStartStr || 'Início'} até ${filterDateEndStr || 'Hoje'}`;
+          filterText += `\nTipo de Pagamento: ${filterPaymentType === 'Todos' ? 'Todos' : filterPaymentType}`;
+          doc.setFontSize(10);
+          doc.text(filterText, 10, 20);
+          const tableColumn = ["Posição", "Código", "Nome", "Unidade", "Quantidade Vendida", "Valor Total (R$)"];
+          const tableRows = ranking.map((product, index) => [
+            index + 1,
+            product.code,
+            product.nome,
+            product.unidade === 'kilo' ? 'Kilo' : 'Unidade',
+            product.unidade === 'kilo' ? `${(product.quantidade * 1000).toFixed(0)}g` : `${product.quantidade} un`,
+            `R$ ${product.valorTotal.toFixed(2).replace('.', ',')}`
+          ]);
+          doc.autoTable({
+            head: [tableColumn],
+            body: tableRows,
+            startY: 30,
+            styles: {
+              fontSize: 8,
+              cellPadding: 2,
+              overflow: 'linebreak'
+            },
+            headStyles: {
+              fillColor: [41, 128, 185],
+              textColor: [255, 255, 255]
+            },
+            alternateRowStyles: {
+              fillColor: [240, 240, 240]
+            }
+          });
+          doc.save("ranking_produtos_vendidos.pdf");
+        };
+        // --- Função para exportar o estoque em PDF ---
+        document.getElementById("exportStockPdfBtn").onclick = () => {
+          if (Object.keys(productsDatabase).length === 0) {
+            alert("Não há produtos cadastrados para exportar o estoque.");
+            return;
+          }
+          const {
+            jsPDF
+          } = window.jspdf;
+          const doc = new jsPDF();
+          doc.setFontSize(16);
+          doc.text("Relatório de Estoque Atual", 10, 10);
+          doc.setFontSize(10);
+          doc.text(`Gerado em: ${new Date().toLocaleString('pt-BR')}`, 10, 20);
+          const tableColumn = ["Código", "Nome", "Preço (R$)", "Unidade", "Estoque"];
+          const tableRows = Object.entries(productsDatabase).map(([barcode, product]) => [
+            barcode,
+            product.nome,
+            `R$ ${product.preco.toFixed(2).replace('.', ',')}`,
+            product.unidade === 'kilo' ? 'Kilo' : 'Unidade',
+            `${(product.estoque || 0).toFixed(3).replace('.', ',')} ${product.unidade === 'kilo' ? 'kg' : 'un'}`
+          ]);
+          doc.autoTable({
+            head: [tableColumn],
+            body: tableRows,
+            startY: 30,
+            styles: {
+              fontSize: 8,
+              cellPadding: 2,
+              overflow: 'linebreak'
+            },
+            headStyles: {
+              fillColor: [41, 128, 185],
+              textColor: [255, 255, 255]
+            },
+            alternateRowStyles: {
+              fillColor: [240, 240, 240]
+            }
+          });
+          doc.save("relatorio_estoque_atual.pdf");
+        };
+        document.getElementById("applyFiltersBtn").onclick = () => {
+          applyFiltersAndDisplaySales();
+        };
+
+        function calculateAndDisplayPeriodTotals(sales) {
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          const startOfWeek = new Date(today);
+          startOfWeek.setDate(today.getDate() - today.getDay());
+          startOfWeek.setHours(0, 0, 0, 0);
+          const endOfWeek = new Date(startOfWeek);
+          endOfWeek.setDate(startOfWeek.getDate() + 6);
+          endOfWeek.setHours(23, 59, 59, 999);
+          const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+          startOfMonth.setHours(0, 0, 0, 0);
+          const endOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+          endOfMonth.setHours(23, 59, 59, 999);
+          let totalDay = 0;
+          let totalWeek = 0;
+          let totalMonth = 0;
+          sales.forEach(sale => {
+            const saleDate = new Date(sale.dataVenda);
+            saleDate.setHours(0, 0, 0, 0);
+            if (saleDate.toDateString() === today.toDateString()) {
+              totalDay += sale.valorTotal;
+            }
+            if (saleDate >= startOfWeek && saleDate <= endOfWeek) {
+              totalWeek += sale.valorTotal;
+            }
+            if (saleDate >= startOfMonth && saleDate <= endOfMonth) {
+              totalMonth += sale.valorTotal;
+            }
+          });
+          document.getElementById("totalDaySales").textContent = `R$ ${totalDay.toFixed(2).replace('.', ',')}`;
+          document.getElementById("totalWeekSales").textContent = `R$ ${totalWeek.toFixed(2).replace('.', ',')}`;
+          document.getElementById("totalMonthSales").textContent = `R$ ${totalMonth.toFixed(2).replace('.', ',')}`;
+        }
+        window.editarVenda = (id) => {
+          const user = auth.currentUser;
+          if (!user) return;
+          const itemRef = ref(db, `vendas/${user.uid}/${id}`);
+          onValue(itemRef, snapshot => {
+            if (snapshot.exists()) {
+              const item = snapshot.val();
+              document.getElementById("dataVenda").value = item.dataVenda;
+              document.getElementById("valorTotal").value = item.valorTotal;
+              document.getElementById("tipoPagamento").value = item.tipoPagamento;
+              document.getElementById("observacoes").value = item.observacoes;
+              editId = id;
+            }
+          }, {
+            onlyOnce: true
+          });
+        };
+        window.excluirVenda = (id) => {
+          const user = auth.currentUser;
+          if (!user) return;
+          const confirmacao = confirm("Tem certeza que deseja excluir esta venda?");
+          if (!confirmacao) return;
+          const itemRef = ref(db, `vendas/${user.uid}/${id}`);
+          remove(itemRef)
+            .then(() => {
+              alert("Venda excluída com sucesso!");
+              loadAllSalesAndFilter(user.uid);
+            })
+            .catch(err => alert("Erro ao excluir: " + err.message));
+        };
+
+        function limparFormulario() {
+          document.getElementById("valorTotal").value = "";
+          document.getElementById("tipoPagamento").value = "Pix";
+          document.getElementById("observacoes").value = "";
+          updateDataVenda();
+        }
+        document.getElementById("exportPdfBtn").onclick = () => {
+          if (filteredSalesData.length === 0) {
+            alert("Não há vendas para exportar.");
+            return;
+          }
+          const {
+            jsPDF
+          } = window.jspdf;
+          const doc = new jsPDF();
+          doc.setFontSize(16);
+          doc.text("Relatório de Vendas Filtradas", 10, 10);
+          const tableColumn = ["Data/Hora", "Valor Total", "Tipo Pagamento", "Observações", "Itens"];
+          const tableRows = [];
+          filteredSalesData.forEach(sale => {
+            const itemsList = sale.items && sale.items.length > 0 ?
+              sale.items.map(item => {
+                const quantidadeDisplay = item.unidade === 'kilo' ?
+                  `${(item.quantidade * 1000).toFixed(0)}g` :
+                  `${item.quantidade} un`;
+                return `${item.nome} (${quantidadeDisplay}, R$ ${item.preco.toFixed(2).replace('.', ',')})`;
+              }).join('\n') : 'N/A';
+            const saleData = [
+              sale.dataVenda ? new Date(sale.dataVenda).toLocaleString('pt-BR') : 'N/A',
+              `R$ ${sale.valorTotal ? sale.valorTotal.toFixed(2).replace('.', ',') : '0,00'}`,
+              sale.tipoPagamento,
+              sale.observacoes || 'N/A',
+              itemsList
+            ];
+            tableRows.push(saleData);
+          });
+          doc.autoTable({
+            head: [tableColumn],
+            body: tableRows,
+            startY: 20,
+            styles: {
+              fontSize: 8,
+              cellPadding: 2,
+              overflow: 'linebreak'
+            },
+            headStyles: {
+              fillColor: [41, 128, 185],
+              textColor: [255, 255, 255]
+            },
+            alternateRowStyles: {
+              fillColor: [240, 240, 240]
+            }
+          });
+          doc.save("relatorio_vendas_filtradas.pdf");
+        };
+        document.getElementById("exportExcelBtn").onclick = () => {
+          if (filteredSalesData.length === 0) {
+            alert("Não há vendas para exportar.");
+            return;
+          }
+          const dataToExport = filteredSalesData.map(sale => {
+            const itemsDetail = sale.items && sale.items.length > 0 ?
+              sale.items.map(item => {
+                const quantidadeDisplay = item.unidade === 'kilo' ?
+                  `${(item.quantidade * 1000).toFixed(0)}g` :
+                  `${item.quantidade} un`;
+                return `${item.nome} (${quantidadeDisplay}, R$ ${item.preco.toFixed(2).replace('.', ',')})`;
+              }).join('; ') : '';
+            return {
+              "Data/Hora da Venda": sale.dataVenda ? new Date(sale.dataVenda).toLocaleString('pt-BR') : 'N/A',
+              "Valor Total": sale.valorTotal,
+              "Tipo de Pagamento": sale.tipoPagamento,
+              "Observações": sale.observacoes || 'N/A',
+              "Itens da Venda": itemsDetail
+            };
+          });
+          const worksheet = XLSX.utils.json_to_sheet(dataToExport);
+          const workbook = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(workbook, worksheet, "Vendas");
+          XLSX.writeFile(workbook, "relatorio_vendas.xlsx");
+        };
+        document.getElementById("sendReportBtn").onclick = () => {
+          const phoneNumber = document.getElementById("phoneNumber").value.trim();
+          if (!phoneNumber) {
+            alert("Por favor, insira um número de telefone.");
+            return;
+          }
+          if (filteredSalesData.length === 0) {
+            alert("Não há vendas para enviar no relatório.");
+            return;
+          }
+          let reportMessage = "Relatório de Vendas Filtradas:\n\n";
+          filteredSalesData.forEach(sale => {
+            reportMessage += `Data/Hora: ${sale.dataVenda ? new Date(sale.dataVenda).toLocaleString('pt-BR') : 'N/A'}\n`;
+            reportMessage += `Valor Total: R$ ${sale.valorTotal ? sale.valorTotal.toFixed(2).replace('.', ',') : '0,00'}\n`;
+            reportMessage += `Tipo de Pagamento: ${sale.tipoPagamento}\n`;
+            reportMessage += `Obs.: ${sale.observacoes || 'N/A'}\n`;
+            if (sale.items && sale.items.length > 0) {
+              reportMessage += "Itens:\n";
+              sale.items.forEach(item => {
+                const quantidadeDisplay = item.unidade === 'kilo' ?
+                  `${(item.quantidade * 1000).toFixed(0)}g` :
+                  `${item.quantidade} un`;
+                reportMessage += ` - ${item.nome} (${quantidadeDisplay}, R$ ${item.preco.toFixed(2).replace('.', ',')})\n`;
+              });
+            }
+            reportMessage += "--------------------------------------\n";
+          });
+          reportMessage += `\nTotal Geral das Vendas Filtradas: R$ ${filteredSalesData.reduce((acc, sale) => acc + sale.valorTotal, 0).toFixed(2).replace('.', ',')}`;
+          const confirmSend = confirm("Isso abrirá o WhatsApp/SMS com a mensagem preenchida. Deseja continuar?");
+          if (confirmSend) {
+            const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(reportMessage)}`;
+            window.open(whatsappUrl, '_blank');
+            alert("Tentando abrir o WhatsApp para enviar o relatório. Se não funcionar, verifique se o número está correto e se o WhatsApp está configurado.");
+          }
+        };
+      </script>
+
+    </main>
+  </body>
+
+</html>
