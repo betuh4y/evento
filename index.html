@@ -1,17 +1,14 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <title>Sistema de Vendas (PDV) - VIDA SAUDÁVEL</title>
-
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://unpkg.com/xlsx/dist/xlsx.full.min.js"></script>
     <script src="https://unpkg.com/jspdf-autotable@3.8.0/dist/jspdf.plugin.autotable.js"></script>
-
     <style>
       :root {
         --primary: #0066cc;
@@ -22,11 +19,9 @@
         --dark: #222;
         --spacing: 16px;
       }
-
       * {
         box-sizing: border-box;
       }
-
       body {
         font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
         margin: 0;
@@ -36,7 +31,6 @@
         line-height: 1.5;
         font-size: 16px;
       }
-
       header {
         background: white;
         padding: var(--spacing);
@@ -47,28 +41,23 @@
         z-index: 100;
         box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
       }
-
       header img {
         max-width: 220px;
         height: auto;
       }
-
       main {
         padding: var(--spacing);
         max-width: 960px;
         margin: 0 auto;
       }
-
       h3 {
         margin: 1.8rem 0 0.8rem;
         font-size: 1.4rem;
       }
-
       h4 {
         margin: 1.2rem 0 0.6rem;
         color: #444;
       }
-
       input,
       select,
       textarea {
@@ -79,14 +68,12 @@
         border-radius: 8px;
         width: 100%;
       }
-
       input:focus,
       select:focus {
         border-color: var(--primary);
         outline: none;
         box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.15);
       }
-
       button {
         font-size: 1.05rem;
         padding: 14px 20px;
@@ -98,46 +85,37 @@
         min-height: 52px;
         transition: all 0.15s;
       }
-
       button:active {
         transform: scale(0.98);
       }
-
       .btn-primary {
         background: var(--primary);
         color: white;
       }
-
       .btn-success {
         background: var(--success);
         color: white;
       }
-
       .btn-danger {
         background: var(--danger);
         color: white;
       }
-
       .btn-gray {
         background: var(--gray);
         color: white;
       }
-
       button:hover {
         filter: brightness(1.08);
       }
-
       .flex-row {
         display: flex;
         flex-wrap: wrap;
         gap: 12px;
         margin: 12px 0;
       }
-
       .flex-row>* {
         flex: 1 1 160px;
       }
-
       #barcodeInput {
         font-size: 1.5rem;
         text-align: center;
@@ -145,7 +123,6 @@
         border: 2px solid var(--primary);
         min-height: 70px;
       }
-
       #currentSaleTotal {
         font-size: 2.1rem;
         font-weight: bold;
@@ -156,7 +133,6 @@
         border-radius: 12px;
         margin: 20px 0;
       }
-
       .sale-item {
         display: flex;
         justify-content: space-between;
@@ -165,14 +141,12 @@
         border-bottom: 1px solid #eee;
         font-size: 1.05rem;
       }
-
       .remove-item-btn {
         background: var(--danger);
         color: white;
         padding: 8px 14px;
         font-size: 0.95rem;
       }
-
       .modal {
         display: none;
         position: fixed;
@@ -183,7 +157,6 @@
         justify-content: center;
         padding: 16px;
       }
-
       .modal-content {
         background: white;
         width: 100%;
@@ -194,7 +167,6 @@
         max-height: 90vh;
         overflow-y: auto;
       }
-
       .close-button {
         position: absolute;
         right: 20px;
@@ -203,7 +175,6 @@
         color: #777;
         cursor: pointer;
       }
-
       table {
         width: 100%;
         border-collapse: collapse;
@@ -212,14 +183,12 @@
         overflow-x: auto;
         display: block;
       }
-
       th,
       td {
         padding: 10px 12px;
         border: 1px solid #ddd;
         text-align: left;
       }
-
       th {
         background: var(--primary);
         color: white;
@@ -227,37 +196,31 @@
         top: 0;
         z-index: 10;
       }
-
       tr.low-stock {
         background: #fff5f5;
       }
-
       .period-totals {
         display: grid;
         grid-template-columns: 1fr;
         gap: 12px;
         margin: 20px 0;
       }
-
       .period-totals div {
         background: #e6f4ff;
         padding: 16px;
         border-radius: 12px;
         text-align: center;
       }
-
       .period-totals strong {
         display: block;
         font-size: 1.1rem;
         margin-bottom: 6px;
       }
-
       .period-totals span {
         font-size: 1.6rem;
         font-weight: bold;
         color: var(--primary);
       }
-
       .download-buttons,
       .report-section {
         display: flex;
@@ -265,25 +228,21 @@
         gap: 12px;
         margin: 20px 0;
       }
-
       .download-buttons button,
       .report-section button {
         flex: 1 1 48%;
       }
-
       hr {
         border: none;
         border-top: 1px solid #ddd;
         margin: 32px 0;
       }
-
       .filters {
         background: #f0f8ff;
         padding: 16px;
         border-radius: 12px;
         border: 1px solid #d0e4ff;
       }
-
       .total-sales {
         font-size: 1.3rem;
         font-weight: bold;
@@ -291,7 +250,6 @@
         margin: 16px 0;
         color: var(--primary);
       }
-
       #saleList div {
         background: #f9f9f9;
         padding: 16px;
@@ -299,13 +257,11 @@
         border-radius: 8px;
         margin: 16px 0;
       }
-
       small {
         color: #666;
         display: block;
         font-size: 0.9rem;
       }
-
       @media (min-width: 640px) {
         .period-totals {
           grid-template-columns: repeat(3, 1fr);
@@ -315,15 +271,11 @@
     <script type="text/javascript" src="./index.js" defer=""></script>
     <link rel="stylesheet" href="./index.css">
   </head>
-
   <body>
-
     <header>
       <img src="https://i.ibb.co/7dV11YH/Whats-App-Image-2025-06-22-at-18-08-09.jpg" alt="Vida Saudável Logo">
     </header>
-
     <main>
-
       <div id="authSection">
         <h3>Login / Cadastro</h3>
         <input type="email" id="email" placeholder="Email">
@@ -333,12 +285,10 @@
           <button id="loginBtn" class="btn-primary">Entrar</button>
         </div>
       </div>
-
       <div id="saleSection" style="display:none;">
         <div style="text-align:right; margin:16px 0;">
           <button id="logoutBtn" class="btn-gray">Sair</button>
         </div>
-
         <h3>Nova Venda (PDV)</h3>
         <div>
           <label for="barcodeInput">Ler Código de Barras ou Gramatura:</label>
@@ -356,7 +306,6 @@
             <button id="cancelSaleBtn" class="btn-danger">Cancelar Venda</button>
           </div>
         </div>
-
         <div id="paymentModal" class="modal">
           <div class="modal-content">
             <span class="close-button">×</span>
@@ -378,9 +327,7 @@
             <button id="confirmPaymentBtn" class="btn-success">Confirmar Pagamento e Imprimir</button>
           </div>
         </div>
-
         <hr>
-
         <h3>Cadastrar/Atualizar Produto</h3>
         <div>
           <input type="text" id="newProductBarcode" placeholder="Código de Barras do Produto" inputmode="numeric">
@@ -394,9 +341,7 @@
           <button id="addProductBtn" class="btn-primary">Salvar Produto</button>
           <small>Use esta seção para adicionar ou atualizar produtos que serão reconhecidos pelo leitor de código de barras.</small>
         </div>
-
         <hr>
-
         <h3>Gerenciar Produtos</h3>
         <div>
           <button id="toggleProductListBtn" class="btn-gray">Mostrar Produtos</button>
@@ -404,9 +349,7 @@
             <p>Nenhum produto cadastrado.</p>
           </div>
         </div>
-
         <hr>
-
         <h3>Registrar Venda Manual (Alternativa)</h3>
         <label for="dataVenda">Data e Hora da Venda:</label>
         <input type="datetime-local" id="dataVenda" required="">
@@ -421,9 +364,7 @@
         </select>
         <textarea id="observacoes" placeholder="Observações (opcional)"></textarea>
         <button id="submitSale" class="btn-primary">Salvar Venda</button>
-
         <hr>
-
         <h3>Visualizar e Filtrar Vendas</h3>
         <div class="filters">
           <label for="filterDateStart">De:</label>
@@ -439,9 +380,15 @@
             <option value="Debito">Débito</option>
             <option value="Outro">Outro</option>
           </select>
+          
+          <!-- NOVA OPÇÃO ADICIONADA -->
+          <label style="display:flex; align-items:center; gap:8px; font-weight:600; margin-top:12px;">
+            <input type="checkbox" id="showProductCodes" checked>
+            Mostrar código dos produtos nos itens
+          </label>
+
           <button id="applyFiltersBtn" class="btn-primary">Aplicar Filtros</button>
         </div>
-
         <div class="period-totals">
           <div>
             <strong>Vendas do Dia:</strong>
@@ -456,9 +403,7 @@
             <span id="totalMonthSales">R$ 0,00</span>
           </div>
         </div>
-
         <hr>
-
         <h3>Ranking dos Produtos Mais Vendidos</h3>
         <div id="rankingList">
           <p>Nenhum dado de vendas para exibir o ranking.</p>
@@ -466,34 +411,27 @@
         <div class="download-buttons">
           <button id="exportRankingPdfBtn" class="btn-success">Baixar Ranking em PDF</button>
         </div>
-
         <hr>
-
         <h3>Exportar Vendas e Estoque</h3>
         <div class="download-buttons">
           <button id="exportPdfBtn" class="btn-primary">Baixar PDF (Vendas Filtradas)</button>
           <button id="exportExcelBtn" class="btn-primary">Baixar Excel (Vendas Filtradas)</button>
           <button id="exportStockPdfBtn" class="btn-primary">Baixar PDF (Estoque Atual)</button>
         </div>
-
         <hr>
-
         <h3>Enviar Relatório por Número</h3>
         <div class="report-section">
           <input type="text" id="phoneNumber" placeholder="Número de Telefone (Ex: 55 DDD NÚMERO)" title="Formato: Código do país + DDD + Número. Ex: 5511987654321">
           <button id="sendReportBtn" class="btn-success">Enviar Relatório (Filtradas)</button>
           <small>Para WhatsApp, use o formato completo com código do país (ex: 55 para Brasil).</small>
         </div>
-
         <hr>
-
         <h3>Suas Vendas</h3>
         <div class="total-sales">
           Total Geral de Vendas (Visível): <span id="totalSalesValue">R$ 0,00</span>
         </div>
         <div id="saleList"></div>
       </div>
-
       <script type="module">
         import {
           initializeApp
@@ -776,7 +714,6 @@
             }
           }
         });
-
         function addItemToActiveSale(barcode) {
           console.log("addItemToActiveSale chamado com barcode:", barcode); // Log
           let product;
@@ -866,7 +803,6 @@
           }
           document.getElementById("barcodeInput").focus();
         };
-
         function updateActiveSaleDisplay() {
           const itemListDiv = document.getElementById("activeSaleItems");
           itemListDiv.innerHTML = "";
@@ -991,7 +927,6 @@
             alert("Venda cancelada.");
           }
         };
-
         function cancelActiveSale() {
           activeSaleItems = [];
           tempWeight = null;
@@ -1000,7 +935,6 @@
           document.getElementById("barcodeInput").placeholder = "Ex: 150 * para gramatura ou código do produto";
           document.getElementById("barcodeInput").focus();
         }
-
         function printSaleReceipt(sale, amountGiven) {
           const {
             jsPDF
@@ -1099,7 +1033,6 @@
             alert("Você precisa estar logado para registrar vendas.");
           }
         };
-
         function loadAllSalesAndFilter(uid) {
           const vendasRef = ref(db, `vendas/${uid}`);
           onValue(vendasRef, snapshot => {
@@ -1118,7 +1051,6 @@
             updateRankingDisplay();
           });
         }
-
         function applyFiltersAndDisplaySales() {
           const container = document.getElementById("saleList");
           container.innerHTML = "";
@@ -1126,6 +1058,8 @@
           const filterDateStartStr = document.getElementById("filterDateStart").value;
           const filterDateEndStr = document.getElementById("filterDateEnd").value;
           const filterPaymentType = document.getElementById("filterPaymentType").value;
+          const showProductCodes = document.getElementById("showProductCodes").checked; // Nova opção
+
           const filterDateStart = filterDateStartStr ? new Date(filterDateStartStr + 'T00:00:00') : null;
           const filterDateEnd = filterDateEndStr ? new Date(filterDateEndStr + 'T23:59:59') : null;
           filteredSalesData = allSalesData.filter(sale => {
@@ -1147,7 +1081,15 @@
                   const quantidadeDisplay = i.unidade === 'kilo' ?
                     `${(i.quantidade * 1000).toFixed(0)}g` :
                     `${i.quantidade} un`;
-                  return `<li>${i.nome} (${quantidadeDisplay}, R$ ${i.preco.toFixed(2).replace('.', ',')})</li>`;
+                  
+                  // CÓDIGO DO PRODUTO (limpo para itens com peso)
+                  let displayCode = i.codigo;
+                  if (i.codigo && i.codigo.startsWith('2') && i.codigo.length === 13) {
+                    displayCode = i.codigo.slice(1, 7);
+                  }
+                  
+                  const codeText = showProductCodes ? `<strong>${displayCode}</strong> - ` : '';
+                  return `<li>${codeText}${i.nome} (${quantidadeDisplay}, R$ ${i.preco.toFixed(2).replace('.', ',')})</li>`;
                 }).join('') : '';
               div.innerHTML = `
             <strong>Data/Hora:</strong> ${item.dataVenda ? new Date(item.dataVenda).toLocaleString('pt-BR') : 'N/A'}<br>
@@ -1344,7 +1286,6 @@
         document.getElementById("applyFiltersBtn").onclick = () => {
           applyFiltersAndDisplaySales();
         };
-
         function calculateAndDisplayPeriodTotals(sales) {
           const today = new Date();
           today.setHours(0, 0, 0, 0);
@@ -1408,7 +1349,6 @@
             })
             .catch(err => alert("Erro ao excluir: " + err.message));
         };
-
         function limparFormulario() {
           document.getElementById("valorTotal").value = "";
           document.getElementById("tipoPagamento").value = "Pix";
@@ -1526,8 +1466,6 @@
           }
         };
       </script>
-
     </main>
   </body>
-
 </html>
